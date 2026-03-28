@@ -11,7 +11,7 @@ export default async function UserProfilePage({ params }: { params: any }) {
 
   const { data, error } = await supabase
     .from("structured_content")
-    .select("data")
+    .select("data, user_id")
     .eq("username", resolvedParams.username)
     .maybeSingle();
 
@@ -21,6 +21,8 @@ export default async function UserProfilePage({ params }: { params: any }) {
   }
 
   const siteData: StructuredData = data.data as StructuredData || defaultStructuredData;
+  const { data: { user } } = await supabase.auth.getUser();
+  const isOwner = user?.id === data.user_id;
 
-  return <ClientLifeMap siteData={siteData} />;
+  return <ClientLifeMap siteData={siteData} isOwner={isOwner} username={resolvedParams.username} />;
 }
