@@ -1,22 +1,25 @@
-export const revalidate = 0; // Disable static rendering
+export const revalidate = 0;
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 import { supabase } from "../utils/supabase";
-import { defaultHtml } from "../utils/defaultHtml";
+import { defaultStructuredData, StructuredData } from "../utils/defaultStructuredData";
+import ClientLifeMap from "./ClientLifeMap";
 
-export default async function Home() {
+export default async function Page2() {
   const { data, error } = await supabase
-    .from("page_data")
-    .select("html_content")
+    .from("structured_content")
+    .select("data")
     .eq("id", 1)
     .single();
 
-  let htmlContent = defaultHtml;
+  let siteData: StructuredData = defaultStructuredData;
 
-  if (data && data.html_content) {
-    htmlContent = data.html_content;
+  // Supabase에 저장된 JSON 데이터가 있다면 덮어쓰기
+  if (data && data.data) {
+    siteData = data.data as StructuredData;
   }
 
-  return (
-    <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
-  );
+  return <ClientLifeMap siteData={siteData} />;
 }
+

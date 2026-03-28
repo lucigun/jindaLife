@@ -1,22 +1,8 @@
-export const revalidate = 0;
+"use client";
 
-import { supabase } from "../../utils/supabase";
-import { defaultStructuredData, StructuredData } from "../../utils/defaultStructuredData";
+import { StructuredData } from "../utils/defaultStructuredData";
 
-export default async function Page2() {
-  const { data, error } = await supabase
-    .from("structured_content")
-    .select("data")
-    .eq("id", 1)
-    .single();
-
-  let siteData: StructuredData = defaultStructuredData;
-
-  // Supabase에 저장된 JSON 데이터가 있다면 덮어쓰기
-  if (data && data.data) {
-    siteData = data.data as StructuredData;
-  }
-
+export default function ClientLifeMap({ siteData }: { siteData: StructuredData }) {
   return (
     <div style={{ minHeight: "100vh", background: "linear-gradient(135deg, rgb(253, 246, 240) 0%, rgb(240, 244, 248) 100%)", fontFamily: "'Noto Sans KR', sans-serif", padding: "24px 16px" }}>
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
@@ -30,7 +16,7 @@ export default async function Page2() {
         <p style={{ fontSize: "13px", color: "rgb(136, 136, 136)", margin: "0px" }}>{siteData.headerSubtitle}</p>
       </div>
 
-      {/* SVG 차트 섹션 (시각적 디자인 유지하면서 다이나믹 데이터 바인딩 고민) */}
+      {/* SVG 차트 섹션 */}
       <div style={{ display: "flex", justifyContent: "center", marginBottom: "20px" }}>
         <svg width="320" height="320" viewBox="0 0 320 320">
           <g style={{ cursor: "pointer" }}>
@@ -67,7 +53,7 @@ export default async function Page2() {
       </div>
       <p style={{ textAlign: "center", fontSize: "12px", color: "rgb(170, 170, 170)", marginBottom: "16px" }}>섹션을 탭하면 키워드를 볼 수 있어요 👆</p>
       
-      {/* 캘린더 컨텐츠 섹션 (동적 컴포넌트 렌더링) */}
+      {/* 캘린더 컨텐츠 섹션 */}
       <div style={{ background: "white", borderRadius: "20px", padding: "20px", boxShadow: "rgba(0, 0, 0, 0.06) 0px 4px 20px" }}>
         <h3 style={{ fontSize: "14px", fontWeight: 800, color: "rgb(45, 45, 45)", margin: "0px 0px 4px" }}>{siteData.calendarTitle}</h3>
         <p style={{ fontSize: "11px", color: "rgb(170, 170, 170)", margin: "0px 0px 14px" }}>{siteData.calendarSubtitle}</p>

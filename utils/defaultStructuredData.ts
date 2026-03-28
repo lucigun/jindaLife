@@ -4,6 +4,7 @@ export interface ContentCategory {
   icon: string;
   color: string;
   bgColor: string;
+  keywords: string[];
   items: string[];
 }
 
@@ -29,6 +30,11 @@ export const defaultStructuredData: StructuredData = {
       icon: "🏠",
       color: "#F4845F",
       bgColor: "#FDE8DF",
+      keywords: [
+        "휴식 잘 취하기",
+        "가족 취미 만들기",
+        "함께하는 시간 설계"
+      ],
       items: [
         "가족 취미 탐색 브이로그",
         "우리 가족 휴식 루틴 공개",
@@ -41,6 +47,11 @@ export const defaultStructuredData: StructuredData = {
       icon: "👶",
       color: "#F7C59F",
       bgColor: "#FEF3E8",
+      keywords: [
+        "영어 습관 만들기",
+        "일기쓰기 시작",
+        "꽃놀이 대화 주제"
+      ],
       items: [
         "아이 영어 습관 D+1 기록",
         "꽃놀이 가서 나눈 대화",
@@ -53,6 +64,11 @@ export const defaultStructuredData: StructuredData = {
       icon: "💰",
       color: "#A8DADC",
       bgColor: "#E4F4F5",
+      keywords: [
+        "식비 다시 줄이기",
+        "ISA 투자 시작",
+        "17년생 아동수당 활용"
+      ],
       items: [
         "4월 식비 줄이기 도전 선언",
         "아동수당으로 ISA 투자한 이유",
@@ -65,6 +81,11 @@ export const defaultStructuredData: StructuredData = {
       icon: "💼",
       color: "#6A9AB0",
       bgColor: "#DFF0F6",
+      keywords: [
+        "나의 강점 정리",
+        "키워드컨설팅 상세페이지",
+        "홈페이지 오픈"
+      ],
       items: [
         "나의 강점은 뭘까 — 3년 돌아보기",
         "키워드 컨설팅 상세페이지 만드는 과정",
@@ -77,6 +98,11 @@ export const defaultStructuredData: StructuredData = {
       icon: "📱",
       color: "#B48EAD",
       bgColor: "#EFE3EC",
+      keywords: [
+        "5키워드 콘텐츠화",
+        "인스타 새 방향 시작",
+        "키키블 연결하기"
+      ],
       items: [
         "4월 키워드 설정 공개",
         "키키블 3년 운영자가 인스타 새로 시작하는 이유",
