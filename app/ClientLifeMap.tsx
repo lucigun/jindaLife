@@ -56,6 +56,9 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
     setIsExporting(true);
     
     try {
+      // DOM 업데이트 및 렌더링 대기를 위해 약간 지연 (새롭게 추가되는 요소를 렌더링)
+      await new Promise(resolve => setTimeout(resolve, 300));
+
       // 캡처
       const canvas = await html2canvas(captureRef.current, {
         scale: 2,
@@ -196,6 +199,40 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
             {siteData.footerMessage}
           </div>
         </div>
+
+        {/* 내보내기 시에만 노출되는 전체 상세 리포트 영역 */}
+        {isExporting && (
+          <div style={{ marginTop: "24px" }}>
+            <div style={{ textAlign: "center", marginBottom: "16px" }}>
+              <div style={{ display: "inline-block", background: "white", borderRadius: "12px", padding: "6px 16px", fontSize: "14px", color: "rgb(45, 45, 45)", fontWeight: 800, boxShadow: "rgba(0, 0, 0, 0.05) 0px 2px 8px" }}>
+                ✨ 테마별 상세 키워드 맵
+              </div>
+            </div>
+            
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              {siteData.categories.map((category, idx) => (
+                <div key={idx} style={{ background: "white", borderRadius: "16px", padding: "20px", boxShadow: "rgba(0, 0, 0, 0.06) 0px 4px 16px" }}>
+                  <div style={{ fontSize: "16px", fontWeight: "bold", marginBottom: "12px", display: "flex", alignItems: "center", gap: "6px", color: "rgb(45, 45, 45)" }}>
+                    <span style={{ fontSize: "18px" }}>{category.icon}</span> {category.name}
+                  </div>
+                  
+                  <div style={{ background: category.bgColor, padding: "12px", borderRadius: "12px" }}>
+                    <div style={{ fontSize: "12px", color: category.color, fontWeight: 800, marginBottom: "8px", display: "flex", alignItems: "center", gap: "4px" }}>
+                      🔑 테마 키워드
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                      {(category.keywords || ["기본 키워드"]).map((kw, i) => (
+                        <span key={i} style={{ padding: "4px 10px", backgroundColor: "white", color: category.color, borderRadius: "12px", fontSize: "12px", fontWeight: "bold", boxShadow: "rgba(0, 0, 0, 0.05) 0px 2px 4px" }}>
+                          {kw}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 주인용 액션버튼 (햄버거 / 내보내기) UI (캡처에 포함되지 않도록 바깥쪽에 위치하지만 position absolute로 오버레이화) */}
