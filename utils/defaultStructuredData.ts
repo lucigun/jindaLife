@@ -6,6 +6,7 @@ export interface ContentCategory {
   bgColor: string;
   keywords: string[];
   items: string[];
+  completedItemIndexes?: number[];
 }
 
 export interface StructuredData {

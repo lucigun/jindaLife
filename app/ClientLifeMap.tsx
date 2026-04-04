@@ -14,15 +14,50 @@ interface HistoryRecord {
 }
 
 export default function ClientLifeMap({ siteData, isOwner = false, username = "" }: { siteData: StructuredData, isOwner?: boolean, username?: string }) {
+  const [localSiteData, setLocalSiteData] = useState<StructuredData>(siteData);
   const [activeCategory, setActiveCategory] = useState<number | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [historyItems, setHistoryItems] = useState<HistoryRecord[]>([]);
   const [expandedYears, setExpandedYears] = useState<string[]>([]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+
+  useEffect(() => {
+    setLocalSiteData(siteData);
+  }, [siteData]);
+
+  const supabase = createClient();
+
+  const toggleItemCompletion = async (catIndex: number, itemIndex: number) => {
+    if (!isOwner || !username) return;
+
+    // 1. 상태 즉시 업데이트 (UI 반응성)
+    const newData = { ...localSiteData };
+    const category = newData.categories[catIndex];
+    if (!category.completedItemIndexes) {
+      category.completedItemIndexes = [];
+    }
+
+    const currentCompleted = category.completedItemIndexes;
+    if (currentCompleted.includes(itemIndex)) {
+      category.completedItemIndexes = currentCompleted.filter(idx => idx !== itemIndex);
+    } else {
+      category.completedItemIndexes = [...currentCompleted, itemIndex];
+    }
+    setLocalSiteData(newData);
+
+    // 2. DB 업데이트 (변경된 전체 JSON 덮어쓰기)
+    const { error } = await supabase
+      .from('structured_content')
+      .update({ data: newData })
+      .eq('username', username);
+
+    if (error) {
+      console.error("체크 상태 저장 실패:", error);
+    }
+  };
   
   const captureRef = useRef<HTMLDivElement>(null);
-  const supabase = createClient();
 
   useEffect(() => {
     if (isSidebarOpen && isOwner && username) {
@@ -125,18 +160,18 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
   }, {} as Record<string, HistoryRecord[]>);
 
   return (
-    <div style={{ position: "relative", minHeight: "100vh", backgroundColor: "rgb(253, 246, 240)", fontFamily: "'Noto Sans KR', sans-serif" }}>
+    <div style={{ position: "relative", minHeight: "100vh", backgroundColor: "#f3f4f6", fontFamily: "'Noto Sans KR', sans-serif" }}>
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
       
       {/* 캡처 대상 영역 */}
-      <div ref={captureRef} style={{ padding: "24px 16px", minHeight: "100vh", background: "linear-gradient(135deg, rgb(253, 246, 240) 0%, rgb(240, 244, 248) 100%)" }}>
+      <div ref={captureRef} style={{ maxWidth: "540px", margin: "0 auto", padding: "24px 16px", minHeight: "100vh", background: "linear-gradient(135deg, rgb(253, 246, 240) 0%, rgb(240, 244, 248) 100%)", boxShadow: "0 0 30px rgba(0,0,0,0.05)" }}>
         {/* 헤더 섹션 */}
         <div style={{ textAlign: "center", marginBottom: "20px" }}>
           <div style={{ display: "inline-block", background: "white", borderRadius: "20px", padding: "6px 16px", fontSize: "12px", color: "rgb(180, 142, 173)", fontWeight: 700, letterSpacing: "1px", marginBottom: "8px", boxShadow: "rgba(180, 142, 173, 0.2) 0px 2px 8px" }}>
             🔑 MY LIFE MAP
           </div>
-          <h1 style={{ fontSize: "22px", fontWeight: 900, color: "rgb(45, 45, 45)", margin: "0px 0px 4px", letterSpacing: "-0.5px" }}>{siteData.headerTitle}</h1>
-          <p style={{ fontSize: "13px", color: "rgb(136, 136, 136)", margin: "0px" }}>{siteData.headerSubtitle}</p>
+          <h1 style={{ fontSize: "22px", fontWeight: 900, color: "rgb(45, 45, 45)", margin: "0px 0px 4px", letterSpacing: "-0.5px" }}>{localSiteData.headerTitle}</h1>
+          <p style={{ fontSize: "13px", color: "rgb(136, 136, 136)", margin: "0px" }}>{localSiteData.headerSubtitle}</p>
         </div>
 
         {/* SVG 차트 섹션 */}
@@ -144,28 +179,28 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
           <svg width="320" height="320" viewBox="0 0 320 320">
             <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(0)}>
               <path d="M 30 159.99999999999997 A 130 130 0 0 1 119.82779073125684 36.36265288163003 L 139.91389536562843 98.18132644081501 A 65 65 0 0 0 95 160 Z" fill="#FDE8DF" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="81.12084304844264" y="102.69093790148386" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#F4845F" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[0]?.icon}</text>
-              <text x="81.12084304844264" y="116.69093790148386" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#F4845F" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[0]?.name}</text>
+              <text x="81.12084304844264" y="102.69093790148386" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#F4845F" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[0]?.icon}</text>
+              <text x="81.12084304844264" y="116.69093790148386" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#F4845F" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[0]?.name}</text>
             </g>
             <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(1)}>
               <path d="M 119.82779073125684 36.36265288163003 A 130 130 0 0 1 265.1722092687432 83.5879172019785 L 212.5861046343716 121.79395860098924 A 65 65 0 0 0 139.91389536562843 98.18132644081501 Z" fill="#FEF3E8" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="190.12915695155738" y="67.27198966122253" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#F7C59F" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[1]?.icon}</text>
-              <text x="190.12915695155738" y="81.27198966122253" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#F7C59F" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[1]?.name}</text>
+              <text x="190.12915695155738" y="67.27198966122253" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#F7C59F" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[1]?.icon}</text>
+              <text x="190.12915695155738" y="81.27198966122253" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#F7C59F" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[1]?.name}</text>
             </g>
             <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(2)}>
               <path d="M 265.1722092687432 83.5879172019785 A 130 130 0 0 1 265.1722092687432 236.41208279802152 L 212.5861046343716 198.20604139901076 A 65 65 0 0 0 212.5861046343716 121.79395860098924 Z" fill="#E4F4F5" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="257.5" y="160" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#A8DADC" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[2]?.icon}</text>
-              <text x="257.5" y="174" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#A8DADC" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[2]?.name}</text>
+              <text x="257.5" y="160" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#A8DADC" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[2]?.icon}</text>
+              <text x="257.5" y="174" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#A8DADC" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[2]?.name}</text>
             </g>
             <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(3)}>
               <path d="M 265.1722092687432 236.41208279802152 A 130 130 0 0 1 119.82779073125684 283.63734711837 L 139.91389536562843 221.818673559185 A 65 65 0 0 0 212.5861046343716 198.20604139901076 Z" fill="#DFF0F6" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="190.12915695155738" y="252.72801033877747" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#6A9AB0" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[3]?.icon}</text>
-              <text x="190.12915695155738" y="266.7280103387775" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#6A9AB0" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[3]?.name}</text>
+              <text x="190.12915695155738" y="252.72801033877747" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#6A9AB0" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[3]?.icon}</text>
+              <text x="190.12915695155738" y="266.7280103387775" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#6A9AB0" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[3]?.name}</text>
             </g>
             <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(4)}>
               <path d="M 119.82779073125684 283.63734711837 A 130 130 0 0 1 30 160.00000000000003 L 95 160 A 65 65 0 0 0 139.91389536562843 221.818673559185 Z" fill="#EFE3EC" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="81.12084304844264" y="217.30906209851614" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#B48EAD" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[4]?.icon}</text>
-              <text x="81.12084304844264" y="231.30906209851614" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#B48EAD" style={{ pointerEvents: "none", transition: "0.3s" }}>{siteData.categories[4]?.name}</text>
+              <text x="81.12084304844264" y="217.30906209851614" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#B48EAD" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[4]?.icon}</text>
+              <text x="81.12084304844264" y="231.30906209851614" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#B48EAD" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[4]?.name}</text>
             </g>
             <circle cx="160" cy="160" r="61" fill="white"></circle>
             <text x="160" y="146" textAnchor="middle" fontSize="11" fontWeight="700" fill="#2d2d2d">나를 키우는</text>
@@ -178,25 +213,55 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
         
         {/* 캘린더 컨텐츠 섹션 */}
         <div style={{ background: "white", borderRadius: "20px", padding: "20px", boxShadow: "rgba(0, 0, 0, 0.06) 0px 4px 20px" }}>
-          <h3 style={{ fontSize: "14px", fontWeight: 800, color: "rgb(45, 45, 45)", margin: "0px 0px 4px" }}>{siteData.calendarTitle}</h3>
-          <p style={{ fontSize: "11px", color: "rgb(170, 170, 170)", margin: "0px 0px 14px" }}>{siteData.calendarSubtitle}</p>
+          <h3 style={{ fontSize: "14px", fontWeight: 800, color: "rgb(45, 45, 45)", margin: "0px 0px 4px" }}>{localSiteData.calendarTitle}</h3>
+          <p style={{ fontSize: "11px", color: "rgb(170, 170, 170)", margin: "0px 0px 14px" }}>{localSiteData.calendarSubtitle}</p>
           
-          {siteData.categories.map((category) => (
+          {localSiteData.categories.map((category, catIdx) => (
             <div key={category.id} style={{ marginBottom: "14px" }}>
               <div style={{ fontSize: "11px", fontWeight: 700, color: category.color, marginBottom: "6px", display: "flex", alignItems: "center", gap: "4px" }}>
                 <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: category.color }}></div>
                 {category.icon} {category.name}
               </div>
-              {category.items.map((item, idx) => (
-                <div key={idx} style={{ fontSize: "12px", color: "rgb(85, 85, 85)", padding: "6px 10px", borderLeft: `2px solid ${category.bgColor}`, marginBottom: "4px", lineHeight: "1.5" }}>
-                  {item}
-                </div>
-              ))}
+              {category.items.map((item, idx) => {
+                const isCompleted = category.completedItemIndexes?.includes(idx);
+                return (
+                  <div key={idx} 
+                      onClick={() => isOwner && toggleItemCompletion(catIdx, idx)}
+                      style={{ 
+                        fontSize: "12px", 
+                        color: isCompleted ? "#9ca3af" : "rgb(85, 85, 85)", 
+                        padding: "6px 10px", 
+                        borderLeft: isCompleted ? `2px solid #e5e7eb` : `2px solid ${category.bgColor}`,
+                        marginBottom: "4px", 
+                        lineHeight: "1.5",
+                        cursor: isOwner ? "pointer" : "default",
+                        textDecoration: isCompleted ? "line-through" : "none",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        backgroundColor: isCompleted ? "#f9fafb" : "transparent",
+                        borderRadius: "0 6px 6px 0",
+                        transition: "all 0.2s"
+                      }}
+                  >
+                    {isOwner && (
+                       <input 
+                         type="checkbox" 
+                         checked={!!isCompleted} 
+                         readOnly 
+                         style={{ cursor: "pointer", margin: 0 }} 
+                       />
+                    )}
+                    {!isOwner && isCompleted && <span style={{ fontSize: "10px" }}>✅</span>}
+                    <span>{item}</span>
+                  </div>
+                );
+              })}
             </div>
           ))}
           
           <div style={{ marginTop: "16px", padding: "12px", background: "rgb(248, 244, 251)", borderRadius: "12px", fontSize: "12px", color: "rgb(180, 142, 173)", fontWeight: 600, textAlign: "center" }}>
-            {siteData.footerMessage}
+            {localSiteData.footerMessage}
           </div>
         </div>
 
@@ -210,7 +275,7 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
             </div>
             
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              {siteData.categories.map((category, idx) => (
+              {localSiteData.categories.map((category, idx) => (
                 <div key={idx} style={{ background: "white", borderRadius: "16px", padding: "20px", boxShadow: "rgba(0, 0, 0, 0.06) 0px 4px 16px" }}>
                   <div style={{ fontSize: "16px", fontWeight: "bold", marginBottom: "12px", display: "flex", alignItems: "center", gap: "6px", color: "rgb(45, 45, 45)" }}>
                     <span style={{ fontSize: "18px" }}>{category.icon}</span> {category.name}
@@ -247,26 +312,6 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
             <div style={{ width: "20px", height: "2px", backgroundColor: "white" }}></div>
             <div style={{ width: "20px", height: "2px", backgroundColor: "white" }}></div>
           </button>
-
-          {/* 우측 상단 액션 버튼 그룹 */}
-          <div style={{ position: "absolute", top: "20px", right: "16px", display: "flex", gap: "10px", zIndex: 100 }}>
-            {/* 관리자 페이지 이동 버튼 */}
-            <button 
-              onClick={() => window.location.href = '/admin'}
-              style={{ background: "white", color: "#4b5563", border: "1px solid #e5e7eb", padding: "10px 16px", borderRadius: "20px", fontSize: "13px", fontWeight: "bold", cursor: "pointer", boxShadow: "0 4px 10px rgba(0,0,0,0.05)" }}
-            >
-              ⚙️ 관리자 페이지
-            </button>
-
-            {/* 내보내기 버튼 */}
-            <button 
-              onClick={handleExport}
-              disabled={isExporting}
-              style={{ background: isExporting ? "#ccc" : "#4f46e5", color: "white", border: "none", padding: "10px 16px", borderRadius: "20px", fontSize: "13px", fontWeight: "bold", cursor: isExporting ? "not-allowed" : "pointer", boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}
-            >
-              {isExporting ? "내보내는 중..." : "기록 내보내기"}
-            </button>
-          </div>
         </>
       )}
 
@@ -275,12 +320,34 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.4)", zIndex: 1000, display: "flex" }}>
           <div style={{ width: "280px", height: "100%", backgroundColor: "white", padding: "24px 20px", display: "flex", flexDirection: "column", boxShadow: "5px 0 15px rgba(0,0,0,0.1)" }}>
             
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
-              <h2 style={{ fontSize: "18px", fontWeight: "bold", margin: 0, color: "#374151" }}>내보낸 기록</h2>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <h2 style={{ fontSize: "18px", fontWeight: "bold", margin: 0, color: "#374151" }}>관리 메뉴</h2>
               <button onClick={() => setIsSidebarOpen(false)} style={{ background: "none", border: "none", fontSize: "24px", cursor: "pointer", fontWeight: "bold" }}>✕</button>
             </div>
 
+            {/* 사이드바 컨텐츠 상단: 추가 액션 버튼 (모바일 겹침 방지용) */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "24px" }}>
+              <button 
+                onClick={() => window.location.href = '/admin'}
+                style={{ width: "100%", background: "white", color: "#4b5563", border: "1px solid #e5e7eb", padding: "12px", borderRadius: "8px", fontSize: "14px", fontWeight: "bold", cursor: "pointer", display: "flex", justifyContent: "center", alignItems: "center", gap: "6px" }}
+              >
+                ⚙️ 관리자 페이지
+              </button>
+
+              <button 
+                onClick={() => {
+                  setIsSidebarOpen(false); // 사이드바가 닫힌 뒤에 캡처되도록
+                  handleExport();
+                }}
+                disabled={isExporting}
+                style={{ width: "100%", background: isExporting ? "#ccc" : "#4f46e5", color: "white", border: "none", padding: "12px", borderRadius: "8px", fontSize: "14px", fontWeight: "bold", cursor: isExporting ? "not-allowed" : "pointer", display: "flex", justifyContent: "center", alignItems: "center", gap: "6px" }}
+              >
+                {isExporting ? "내보내는 중..." : "🚀 기록 내보내기"}
+              </button>
+            </div>
+
             <div style={{ flex: 1, overflowY: "auto" }}>
+              <h3 style={{ fontSize: "15px", fontWeight: "bold", color: "#6b7280", marginBottom: "16px", marginTop: "10px" }}>내보낸 기록</h3>
               {historyItems.length === 0 ? (
                 <div style={{ color: "#6b7280", fontSize: "14px", textAlign: "center", marginTop: "40px" }}>
                   기록이 아직 없습니다.
@@ -358,15 +425,15 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
               ✕
             </button>
             <div style={{ fontSize: "24px", marginBottom: "8px", fontWeight: "bold" }}>
-              {siteData.categories[activeCategory].icon} {siteData.categories[activeCategory].name}
+              {localSiteData.categories[activeCategory].icon} {localSiteData.categories[activeCategory].name}
             </div>
             
-            <h4 style={{ margin: "20px 0 10px", color: siteData.categories[activeCategory].color, fontSize: "15px", display: "flex", alignItems: "center", gap: "6px" }}>
+            <h4 style={{ margin: "20px 0 10px", color: localSiteData.categories[activeCategory].color, fontSize: "15px", display: "flex", alignItems: "center", gap: "6px" }}>
               <span>🔑</span> 테마 키워드
             </h4>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "20px" }}>
-              {(siteData.categories[activeCategory].keywords || ["기본 키워드"]).map((kw, i) => (
-                <span key={i} style={{ padding: "6px 14px", backgroundColor: siteData.categories[activeCategory].bgColor || "#f3f4f6", color: siteData.categories[activeCategory].color || "#374151", borderRadius: "20px", fontSize: "13px", fontWeight: "bold" }}>
+              {(localSiteData.categories[activeCategory].keywords || ["기본 키워드"]).map((kw, i) => (
+                <span key={i} style={{ padding: "6px 14px", backgroundColor: localSiteData.categories[activeCategory].bgColor || "#f3f4f6", color: localSiteData.categories[activeCategory].color || "#374151", borderRadius: "20px", fontSize: "13px", fontWeight: "bold" }}>
                   {kw}
                 </span>
               ))}
@@ -376,11 +443,40 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
               <span>📰</span> 관련 콘텐츠 목표
             </h4>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              {siteData.categories[activeCategory].items.map((item, i) => (
-                <div key={i} style={{ backgroundColor: "#f9fafb", padding: "12px 14px", borderRadius: "12px", fontSize: "14px", color: "#4b5563", lineHeight: "1.5", borderLeft: `3px solid ${siteData.categories[activeCategory].color}` }}>
-                  {item}
-                </div>
-              ))}
+              {localSiteData.categories[activeCategory].items.map((item, i) => {
+                const isCompleted = localSiteData.categories[activeCategory].completedItemIndexes?.includes(i);
+                return (
+                  <div key={i} 
+                      onClick={() => isOwner && toggleItemCompletion(activeCategory, i)}
+                      style={{ 
+                        backgroundColor: isCompleted ? "#f3f4f6" : "#f9fafb", 
+                        padding: "12px 14px", 
+                        borderRadius: "12px", 
+                        fontSize: "14px", 
+                        color: isCompleted ? "#9ca3af" : "#4b5563", 
+                        lineHeight: "1.5", 
+                        borderLeft: isCompleted ? `3px solid #e5e7eb` : `3px solid ${localSiteData.categories[activeCategory].color}`,
+                        cursor: isOwner ? "pointer" : "default",
+                        textDecoration: isCompleted ? "line-through" : "none",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        transition: "all 0.2s"
+                      }}
+                  >
+                    {isOwner && (
+                       <input 
+                         type="checkbox" 
+                         checked={!!isCompleted} 
+                         readOnly 
+                         style={{ cursor: "pointer", margin: 0 }} 
+                       />
+                    )}
+                    {!isOwner && isCompleted && <span style={{ fontSize: "12px" }}>✅</span>}
+                    <span>{item}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
