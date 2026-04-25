@@ -75,7 +75,7 @@ export default function AdminPage() {
     if (error) {
       setMessage("저장 실패: " + error.message);
     } else {
-      setMessage(`✅ 성공! 아래 버튼을 눌러 공유 페이지를 확인하세요.`);
+      setMessage(`성공! 아래 버튼을 눌러 공유 페이지를 확인하세요.`);
     }
     setSaving(false);
   }
@@ -157,7 +157,7 @@ export default function AdminPage() {
   return (
     <div style={{ padding: "30px", paddingBottom: "100px", maxWidth: "900px", margin: "0 auto", fontFamily: "sans-serif", backgroundColor: "#fdfdfd", minHeight: "100vh" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #ddd", paddingBottom: "15px", marginBottom: "30px" }}>
-        <h1 style={{ margin: 0, color: "#1f2937" }}>🧩 나만의 대시보드 관리</h1>
+        <h1 style={{ margin: 0, color: "#1f2937" }}>나만의 대시보드 관리</h1>
         <div style={{display: 'flex', gap: '10px', alignItems: 'center'}}>
           <div style={{ display: "flex", alignItems: "center", marginRight: "10px", backgroundColor: "white", padding: "4px 8px", borderRadius: "6px", border: "1px solid #d1d5db" }}>
             <span style={{ color: "#6b7280", fontSize: "13px", fontWeight: "bold" }}>/</span>
@@ -168,14 +168,14 @@ export default function AdminPage() {
               style={{ width: "90px", padding: "4px 6px", border: "none", outline: "none", fontSize: "13px", fontWeight: "bold", color: "#4f46e5" }}
             />
           </div>
-          <a href={shareUsername ? `/${shareUsername}` : "#"} target={shareUsername ? "_blank" : "_self"} onClick={(e) => { if(!shareUsername) { e.preventDefault(); alert("좌측에 나만의 영문 공유 주소(myname)를 입력한 뒤 먼저 '저장' 버튼을 눌러주세요!"); } }} rel="noreferrer" style={{ padding: "8px 16px", background: "#f3f4f6", color: "#374151", textDecoration: "none", borderRadius: "6px", fontWeight: "bold" }}>내 웹사이트 보기💻</a>
-          <button onClick={handleLogout} style={{ padding: "8px 16px", background: "#ef4444", color: "white", border: "none", cursor: "pointer", borderRadius: "6px", fontWeight: "bold" }}>로그아웃🚪</button>
+          <a href={shareUsername ? `/${shareUsername}` : "#"} target={shareUsername ? "_blank" : "_self"} onClick={(e) => { if(!shareUsername) { e.preventDefault(); alert("좌측에 나만의 영문 공유 주소(myname)를 입력한 뒤 먼저 '저장' 버튼을 눌러주세요!"); } }} rel="noreferrer" style={{ padding: "8px 16px", background: "#f3f4f6", color: "#374151", textDecoration: "none", borderRadius: "6px", fontWeight: "bold" }}>내 웹사이트 보기</a>
+          <button onClick={handleLogout} style={{ padding: "8px 16px", background: "#ef4444", color: "white", border: "none", cursor: "pointer", borderRadius: "6px", fontWeight: "bold" }}>로그아웃</button>
         </div>
       </div>
       
       <div style={{ position: "fixed", bottom: "30px", right: "30px", zIndex: 1000 }}>
         <button onClick={handleSave} disabled={saving || loading} style={{ padding: "16px 32px", background: "#4f46e5", color: "white", border: "none", borderRadius: "30px", cursor: (saving) ? "not-allowed" : "pointer", fontWeight: "bold", fontSize: "18px", boxShadow: "0 8px 24px rgba(79, 70, 229, 0.4)", transition: "all 0.2s ease-in-out" }}>
-          {saving ? "저장 중..." : "🚀 변경사항 저장하기"}
+          {saving ? "저장 중..." : "변경사항 저장하기"}
         </button>
       </div>
 
@@ -184,7 +184,7 @@ export default function AdminPage() {
       <div style={{ display: "flex", flexDirection: "column", gap: "30px" }}>
         
         <section style={{ backgroundColor: "white", padding: "24px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", border: "1px solid #f3f4f6" }}>
-          <h2 style={{ marginTop: 0, fontSize: "18px", color: "#374151", marginBottom: "16px" }}>📌 1. 메인 헤더 타이틀</h2>
+          <h2 style={{ marginTop: 0, fontSize: "18px", color: "#374151", marginBottom: "16px" }}>1. 메인 헤더 타이틀</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             <div>
               <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", color: "#6b7280", marginBottom: "4px" }}>큰 제목 (Title)</label>
@@ -198,7 +198,7 @@ export default function AdminPage() {
         </section>
 
         <section style={{ backgroundColor: "white", padding: "24px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", border: "1px solid #f3f4f6" }}>
-          <h2 style={{ marginTop: 0, fontSize: "18px", color: "#374151", marginBottom: "16px" }}>🗓 2. 캘린더 헤더 & 푸터</h2>
+          <h2 style={{ marginTop: 0, fontSize: "18px", color: "#374151", marginBottom: "16px" }}>2. 캘린더 헤더 & 푸터</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               <div>
               <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", color: "#6b7280", marginBottom: "4px" }}>캘린더 제목</label>
@@ -217,7 +217,7 @@ export default function AdminPage() {
 
         <section style={{ backgroundColor: "white", padding: "24px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", border: "1px solid #f3f4f6" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-            <h2 style={{ marginTop: 0, fontSize: "18px", color: "#374151", marginBottom: 0 }}>📋 3. 분야별 세부 콘텐츠 조율</h2>
+            <h2 style={{ marginTop: 0, fontSize: "18px", color: "#374151", marginBottom: 0 }}>3. 분야별 세부 콘텐츠 조율</h2>
             <button onClick={addCategory} style={{ padding: "8px 16px", background: "#f3f4f6", color: "#374151", border: "1px solid #d1d5db", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "14px" }}>+ 분야 추가</button>
           </div>
           
@@ -226,7 +226,6 @@ export default function AdminPage() {
               <div key={cat.id} style={{ border: `1px solid ${cat.bgColor}`, padding: "16px", borderRadius: "8px", borderLeft: `4px solid ${cat.color}` }}>
                 <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "10px", justifyContent: "space-between" }}>
                   <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                    <span style={{ fontSize: "20px" }}>{cat.icon}</span>
                     <input 
                       value={cat.name} 
                       onChange={(e) => updateCategoryName(catIdx, e.target.value)}
@@ -237,7 +236,7 @@ export default function AdminPage() {
                 </div>
                 
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "12px", padding: "12px", background: cat.bgColor || "#f9fafb", borderRadius: "6px" }}>
-                  <h3 style={{ margin: 0, fontSize: "14px", color: cat.color || "#374151" }}>🔑 테마 키워드 (클릭 시 펼쳐지는 레이어 상단)</h3>
+                  <h3 style={{ margin: 0, fontSize: "14px", color: cat.color || "#374151" }}>테마 키워드 (클릭 시 펼쳐지는 레이어 상단)</h3>
                   {(cat.keywords || []).map((keyword, kwIdx) => (
                     <div key={kwIdx} style={{ display: "flex", gap: "8px" }}>
                       <input 
@@ -252,7 +251,7 @@ export default function AdminPage() {
                 </div>
                 
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "16px", padding: "12px", background: "white", border: "1px solid #e5e7eb", borderRadius: "6px" }}>
-                  <h3 style={{ margin: 0, fontSize: "14px", color: "#374151" }}>📰 추천 콘텐츠 (기본 리스트 노출)</h3>
+                  <h3 style={{ margin: 0, fontSize: "14px", color: "#374151" }}>추천 콘텐츠 (기본 리스트 노출)</h3>
                   {cat.items.map((item, itemIdx) => (
                     <div key={itemIdx} style={{ display: "flex", gap: "8px" }}>
                       <input 
