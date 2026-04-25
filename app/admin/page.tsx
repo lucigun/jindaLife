@@ -129,6 +129,27 @@ export default function AdminPage() {
     setSiteData({ ...siteData, categories: newCategories });
   }
 
+  const addCategory = () => {
+    const newCategories = [...siteData.categories];
+    newCategories.push({
+      id: `cat_${Date.now()}`,
+      name: "새로운 분야",
+      icon: "✨",
+      color: "#4f46e5",
+      bgColor: "#e0e7ff",
+      keywords: ["새로운 키워드"],
+      items: ["새로운 항목"]
+    });
+    setSiteData({ ...siteData, categories: newCategories });
+  };
+
+  const removeCategory = (catIndex: number) => {
+    if (!window.confirm("이 분야를 정말 삭제하시겠습니까?")) return;
+    const newCategories = [...siteData.categories];
+    newCategories.splice(catIndex, 1);
+    setSiteData({ ...siteData, categories: newCategories });
+  };
+
   if (loading) {
     return <div style={{ padding: 40, textAlign: 'center', fontFamily: "sans-serif" }}>정보를 불러오는 중입니다...</div>;
   }
@@ -195,18 +216,24 @@ export default function AdminPage() {
         </section>
 
         <section style={{ backgroundColor: "white", padding: "24px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", border: "1px solid #f3f4f6" }}>
-          <h2 style={{ marginTop: 0, fontSize: "18px", color: "#374151", marginBottom: "16px" }}>📋 3. 5가지 분야별 세부 콘텐츠 조율</h2>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+            <h2 style={{ marginTop: 0, fontSize: "18px", color: "#374151", marginBottom: 0 }}>📋 3. 분야별 세부 콘텐츠 조율</h2>
+            <button onClick={addCategory} style={{ padding: "8px 16px", background: "#f3f4f6", color: "#374151", border: "1px solid #d1d5db", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "14px" }}>+ 분야 추가</button>
+          </div>
           
           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "20px" }}>
             {siteData.categories.map((cat, catIdx) => (
               <div key={cat.id} style={{ border: `1px solid ${cat.bgColor}`, padding: "16px", borderRadius: "8px", borderLeft: `4px solid ${cat.color}` }}>
-                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "10px" }}>
-                  <span style={{ fontSize: "20px" }}>{cat.icon}</span>
-                  <input 
-                    value={cat.name} 
-                    onChange={(e) => updateCategoryName(catIdx, e.target.value)}
-                    style={{ padding: "6px 10px", border: "1px solid #e5e7eb", borderRadius: "4px", fontSize: "15px", fontWeight: "bold", color: cat.color }}
-                  />
+                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "10px", justifyContent: "space-between" }}>
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                    <span style={{ fontSize: "20px" }}>{cat.icon}</span>
+                    <input 
+                      value={cat.name} 
+                      onChange={(e) => updateCategoryName(catIdx, e.target.value)}
+                      style={{ padding: "6px 10px", border: "1px solid #e5e7eb", borderRadius: "4px", fontSize: "15px", fontWeight: "bold", color: cat.color }}
+                    />
+                  </div>
+                  <button onClick={() => removeCategory(catIdx)} style={{ background: "#fee2e2", color: "#991b1b", border: "none", padding: "6px 12px", borderRadius: "4px", cursor: "pointer", fontWeight: "bold", fontSize: "12px" }}>분야 삭제</button>
                 </div>
                 
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "12px", padding: "12px", background: cat.bgColor || "#f9fafb", borderRadius: "6px" }}>
