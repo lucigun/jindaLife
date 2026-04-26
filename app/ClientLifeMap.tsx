@@ -177,31 +177,51 @@ export default function ClientLifeMap({ siteData, isOwner = false, username = ""
         {/* SVG 차트 섹션 */}
         <div style={{ display: "flex", justifyContent: "center", marginBottom: "20px" }}>
           <svg width="320" height="320" viewBox="0 0 320 320">
-            <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(0)}>
-              <path d="M 30 159.99999999999997 A 130 130 0 0 1 119.82779073125684 36.36265288163003 L 139.91389536562843 98.18132644081501 A 65 65 0 0 0 95 160 Z" fill="#FDE8DF" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="81.12084304844264" y="102.69093790148386" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#F4845F" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[0]?.icon}</text>
-              <text x="81.12084304844264" y="116.69093790148386" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#F4845F" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[0]?.name}</text>
-            </g>
-            <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(1)}>
-              <path d="M 119.82779073125684 36.36265288163003 A 130 130 0 0 1 265.1722092687432 83.5879172019785 L 212.5861046343716 121.79395860098924 A 65 65 0 0 0 139.91389536562843 98.18132644081501 Z" fill="#FEF3E8" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="190.12915695155738" y="67.27198966122253" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#F7C59F" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[1]?.icon}</text>
-              <text x="190.12915695155738" y="81.27198966122253" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#F7C59F" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[1]?.name}</text>
-            </g>
-            <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(2)}>
-              <path d="M 265.1722092687432 83.5879172019785 A 130 130 0 0 1 265.1722092687432 236.41208279802152 L 212.5861046343716 198.20604139901076 A 65 65 0 0 0 212.5861046343716 121.79395860098924 Z" fill="#E4F4F5" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="257.5" y="160" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#A8DADC" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[2]?.icon}</text>
-              <text x="257.5" y="174" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#A8DADC" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[2]?.name}</text>
-            </g>
-            <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(3)}>
-              <path d="M 265.1722092687432 236.41208279802152 A 130 130 0 0 1 119.82779073125684 283.63734711837 L 139.91389536562843 221.818673559185 A 65 65 0 0 0 212.5861046343716 198.20604139901076 Z" fill="#DFF0F6" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="190.12915695155738" y="252.72801033877747" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#6A9AB0" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[3]?.icon}</text>
-              <text x="190.12915695155738" y="266.7280103387775" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#6A9AB0" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[3]?.name}</text>
-            </g>
-            <g style={{ cursor: "pointer" }} onClick={() => setActiveCategory(4)}>
-              <path d="M 119.82779073125684 283.63734711837 A 130 130 0 0 1 30 160.00000000000003 L 95 160 A 65 65 0 0 0 139.91389536562843 221.818673559185 Z" fill="#EFE3EC" stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
-              <text x="81.12084304844264" y="217.30906209851614" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#B48EAD" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[4]?.icon}</text>
-              <text x="81.12084304844264" y="231.30906209851614" textAnchor="middle" dominantBaseline="middle" fontSize="9" fontWeight="600" fill="#B48EAD" style={{ pointerEvents: "none", transition: "0.3s" }}>{localSiteData.categories[4]?.name}</text>
-            </g>
+            {localSiteData.categories.map((category, index) => {
+              const total = localSiteData.categories.length || 1;
+              const radius = 97.5; // (130 + 65) / 2
+              let pathD = "";
+              let textX = 160;
+              let textY = 160;
+
+              if (total === 1) {
+                pathD = "M 160 30 A 130 130 0 1 1 159.99 30 L 159.99 95 A 65 65 0 1 0 160 95 Z";
+                textX = 160;
+                textY = 62.5;
+              } else {
+                const startAngle = Math.PI + (index * 2 * Math.PI) / total;
+                const endAngle = Math.PI + ((index + 1) * 2 * Math.PI) / total;
+                const largeArcFlag = endAngle - startAngle > Math.PI ? 1 : 0;
+
+                const startOuterX = 160 + 130 * Math.cos(startAngle);
+                const startOuterY = 160 + 130 * Math.sin(startAngle);
+                const endOuterX = 160 + 130 * Math.cos(endAngle);
+                const endOuterY = 160 + 130 * Math.sin(endAngle);
+
+                const startInnerX = 160 + 65 * Math.cos(startAngle);
+                const startInnerY = 160 + 65 * Math.sin(startAngle);
+                const endInnerX = 160 + 65 * Math.cos(endAngle);
+                const endInnerY = 160 + 65 * Math.sin(endAngle);
+
+                pathD = `M ${startOuterX} ${startOuterY} A 130 130 0 ${largeArcFlag} 1 ${endOuterX} ${endOuterY} L ${endInnerX} ${endInnerY} A 65 65 0 ${largeArcFlag} 0 ${startInnerX} ${startInnerY} Z`;
+
+                const middleAngle = (startAngle + endAngle) / 2;
+                textX = 160 + radius * Math.cos(middleAngle);
+                textY = 160 + radius * Math.sin(middleAngle);
+              }
+
+              const fontSizeIcon = total > 6 ? "9" : "11";
+              const fontSizeText = total > 6 ? "7" : "9";
+              const yOffset = total > 6 ? 10 : 14;
+
+              return (
+                <g key={category.id || index} style={{ cursor: "pointer" }} onClick={() => setActiveCategory(index)}>
+                  <path d={pathD} fill={category.bgColor} stroke="white" strokeWidth="3" style={{ transition: "0.3s" }}></path>
+                  <text x={textX} y={textY - yOffset/2} textAnchor="middle" dominantBaseline="middle" fontSize={fontSizeIcon} fontWeight="700" fill={category.color} style={{ pointerEvents: "none", transition: "0.3s" }}>{category.icon}</text>
+                  <text x={textX} y={textY + yOffset/2} textAnchor="middle" dominantBaseline="middle" fontSize={fontSizeText} fontWeight="600" fill={category.color} style={{ pointerEvents: "none", transition: "0.3s" }}>{category.name}</text>
+                </g>
+              );
+            })}
             <circle cx="160" cy="160" r="61" fill="white"></circle>
             <text x="160" y="146" textAnchor="middle" fontSize="11" fontWeight="700" fill="#2d2d2d">나를 키우는</text>
             <text x="160" y="162" textAnchor="middle" fontSize="13" fontWeight="900" fill="#2d2d2d">건강한</text>
